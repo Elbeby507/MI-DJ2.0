@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mi DJ Virtual</title>
+<style>
+:root{--bg:#090b13;--panel:#151a29;--panel2:#1d2436;--line:#303a52;--text:#f4f6ff;--muted:#9ca8c2;--a:#a855f7;--b:#22d3ee;--hot:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#273052 0,#090b13 45%);color:var(--text);font:15px system-ui,Arial,sans-serif}
+.app{max-width:1000px;margin:auto;padding:16px 13px 35px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}
+.brand{min-width:0}h1{font-size:clamp(23px,5vw,34px);margin:0;letter-spacing:1px}.sub{color:var(--muted);font-size:12px}
+button,input{font:inherit}button{border:1px solid var(--line);background:#252d42;color:var(--text);padding:10px 13px;border-radius:12px;font-weight:650;cursor:pointer}button:active{transform:scale(.98)}button.primary{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0}button.cyan{background:linear-gradient(135deg,#0891b2,#22d3ee);color:#06131a;border:0}
+input[type=text],input[type=url]{width:100%;min-width:0;background:#0e1320;color:white;border:1px solid var(--line);border-radius:10px;padding:11px}
+.name-edit{display:flex;gap:7px;align-items:center;margin-top:9px}.name-edit input{max-width:230px}
+.deckgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deck{background:linear-gradient(160deg,#1a2031,#111622);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0;box-shadow:0 10px 28px #0005}
+.deck.a{border-top:3px solid var(--a)}.deck.b{border-top:3px solid var(--b)}
+.deckhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.deckhead strong{font-size:19px;letter-spacing:1px}.tag{font-size:10px;color:var(--muted);letter-spacing:1px}
+.discwrap{display:flex;justify-content:center;padding:4px 0 12px}
+.disc{width:min(35vw,150px);aspect-ratio:1;border-radius:50%;border:8px solid #30384a;background:repeating-radial-gradient(circle,#111 0 3px,#252b3a 4px 6px);display:grid;place-items:center;box-shadow:0 0 0 3px #080b12,0 0 25px #0009}
+.disc:after{content:"";width:30%;height:30%;border-radius:50%;background:linear-gradient(135deg,#a855f7,#282c42);border:4px solid #101522}
+.b .disc:after{background:linear-gradient(135deg,#22d3ee,#282c42)}
+.disc.playing{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.song{font-size:12px;color:var(--muted);margin:2px 0 9px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loadrow{display:flex;gap:6px}.loadrow input{font-size:12px}.loadrow button{white-space:nowrap;padding:9px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.controls button{padding:10px 4px;font-size:12px}
+.sl{margin:12px 0}.sl label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--a)}
+.b input[type=range]{accent-color:var(--b)}
+.master{margin-top:13px;background:linear-gradient(160deg,#171d2d,#101521);border:1px solid var(--line);border-radius:18px;padding:15px}
+.master h2{font-size:16px;margin:0 0 12px}.mixrow{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;align-items:center}.mixrow label{text-align:center;color:var(--muted);font-size:11px}.cross input{accent-color:#f0abfc}
+.masterbuttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tool{background:#111827;border:1px solid var(--line);border-radius:12px;padding:11px 5px;text-align:center}.tool span{display:block;font-size:20px}.tool small{color:var(--muted);font-size:10px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:13px 3px}
+#players{position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px}
+@media(max-width:620px){.app{padding:12px 9px 25px}.deckgrid{gap:8px}.deck{padding:10px 8px;border-radius:15px}.deckhead strong{font-size:16px}.loadrow{flex-direction:column}.loadrow button{width:100%}.controls{gap:4px}.controls button{font-size:11px;padding:9px 2px}.mixrow{grid-template-columns:1fr 1.3fr 1fr;gap:6px}.tools{grid-template-columns:repeat(4,1fr)}.tool{padding:9px 2px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="sub">CONSOLA DE MEZCLAS DIGITAL</div><h1 id="title">MI DJ VIRTUAL</h1>
+ <div class="name-edit"><input id="djname" type="text" maxlength="24" placeholder="Escribe tu nombre de DJ"><button onclick="saveName()">Cambiar nombre</button></div></div>
+ <button onclick="resetAll()">↻ Reiniciar</button>
+</header>
+<div class="deckgrid">
+ <section class="deck a">
+  <div class="deckhead"><strong>DECK A</strong><span class="tag">CANAL IZQUIERDO</span></div>
+  <div class="discwrap"><div class="disc" id="discA"></div></div>
+  <div class="song" id="songA">Carga un video de YouTube para empezar</div>
+  <div class="loadrow"><input id="urlA" type="url" placeholder="Pega enlace de YouTube"><button class="primary" onclick="loadTrack('A')">Cargar</button></div>
+  <div class="controls"><button onclick="play('A')">▶ Play</button><button onclick="pause('A')">Ⅱ Pausa</button><button onclick="stop('A')">■ Stop</button></div>
+  <div class="sl"><label><span>VOLUMEN</span><b id="volALabel">80%</b></label><input id="volA" type="range" min="0" max="100" value="80" oninput="volume('A',this.value)"></div>
+  <div class="sl"><label><span>VELOCIDAD</span><b id="rateALabel">1×</b></label><input type="range" min="0" max="4" value="2" step="1" oninput="rate('A',this.value)"></div>
+ </section>
+ <section class="deck b">
+  <div class="deckhead"><strong>DECK B</strong><span class="tag">CANAL DERECHO</span></div>
+  <div class="discwrap"><div class="disc" id="discB"></div></div>
+  <div class="song" id="songB">Carga otro video para mezclar</div>
+  <div class="loadrow"><input id="urlB" type="url" placeholder="Pega enlace de YouTube"><button class="cyan" onclick="loadTrack('B')">Cargar</button></div>
+  <div class="controls"><button onclick="play('B')">▶ Play</button><button onclick="pause('B')">Ⅱ Pausa</button><button onclick="stop('B')">■ Stop</button></div>
+  <div class="sl"><label><span>VOLUMEN</span><b id="volBLabel">80%</b></label><input id="volB" type="range" min="0" max="100" value="80" oninput="volume('B',this.value)"></div>
+  <div class="sl"><label><span>VELOCIDAD</span><b id="rateBLabel">1×</b></label><input type="range" min="0" max="4" value="2" step="1" oninput="rate('B',this.value)"></div>
+ </section>
+</div>
+<section class="master">
+ <h2>🎚️ MESA CENTRAL · MIXER</h2>
+ <div class="mixrow">
+  <label>DECK A<br><b id="mixALabel">100%</b></label>
+  <div class="cross"><label style="display:block;text-align:center;margin-bottom:5px">CROSSFADER</label><input id="cross" type="range" min="0" max="100" value="50" oninput="crossfade(this.value)"></div>
+  <label>DECK B<br><b id="mixBLabel">100%</b></label>
+ </div>
+ <div class="masterbuttons"><button class="primary" onclick="playBoth()">▶▶ Reproducir ambos</button><button onclick="pauseBoth()">Ⅱ Pausar ambos</button></div>
+ <div class="tools">
+  <div class="tool"><span>🎧</span><small>PREESCUCHA</small></div>
+  <div class="tool"><span>🔁</span><small>LOOP*</small></div>
+  <div class="tool"><span>🎛️</span><small>EFECTOS*</small></div>
+  <div class="tool"><span>🔊</span><small>MASTER</small></div>
+ </div>
+</section>
+<p class="note">Para usarla: copia el enlace de un video de YouTube, pégalo en Deck A o B y toca «Cargar». Después usa Play y mueve el crossfader para equilibrar ambos canales. YouTube controla qué videos permiten reproducción integrada. Los botones marcados con * son referencias visuales; los efectos profesionales y la preescucha independiente no están activos en esta versión.</p>
+<div id="players"><div id="playerA"></div><div id="playerB"></div></div>
+</div>
+<script>
+let players={A:null,B:null},ready=false,volumes={A:80,B:80},cross=50;
+const rates=[0.5,0.75,1,1.25,1.5];
+function saveName(){let n=document.getElementById('djname').value.trim();if(n)document.getElementById('title').textContent=n.toUpperCase();}
+function getId(raw){try{let u=new URL(raw);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1).split('/')[0];if(u.hostname.includes('youtube.com')){if(u.pathname==='/watch')return u.searchParams.get('v');let p=u.pathname.split('/');if(['embed','shorts','live'].includes(p[1]))return p[2];}}catch(e){}return null;}
+function loadTrack(deck){let raw=document.getElementById('url'+deck).value.trim(),id=getId(raw);if(!id){alert('Pega un enlace válido de YouTube.');return;}if(!ready){window.pending=window.pending||{};window.pending[deck]=id;document.getElementById('song'+deck).textContent='Preparando reproductor…';return;}players[deck].loadVideoById(id);document.getElementById('song'+deck).textContent='Video cargado · listo para reproducir';}
+function play(d){if(players[d])players[d].playVideo();}function pause(d){if(players[d])players[d].pauseVideo();}
+function stop(d){if(players[d]){players[d].stopVideo();document.getElementById('disc'+d).classList.remove('playing');}}
+function volume(d,v){volumes[d]=Number(v);document.getElementById('vol'+d+'Label').textContent=v+'%';applyMix();}
+function crossfade(v){cross=Number(v);applyMix();}
+function applyMix(){let a=Math.round(volumes.A*(cross<=50?1:2*(100-cross)/100));let b=Math.round(volumes.B*(cross>=50?1:2*cross/100));if(players.A)players.A.setVolume(a);if(players.B)players.B.setVolume(b);document.getElementById('mixALabel').textContent=a+'%';document.getElementById('mixBLabel').textContent=b+'%';}
+function rate(d,v){let r=rates[Number(v)];document.getElementById('rate'+d+'Label').textContent=r+'×';if(players[d])players[d].setPlaybackRate(r);}
+function playBoth(){play('A');play('B')}function pauseBoth(){pause('A');pause('B')}
+function resetAll(){pauseBoth();document.getElementById('cross').value=50;crossfade(50);['A','B'].forEach(d=>{document.getElementById('url'+d).value='';document.getElementById('song'+d).textContent='Carga un video de YouTube';});}
+function onYouTubeIframeAPIReady(){['A','B'].forEach(d=>{players[d]=new YT.Player('player'+d,{height:'1',width:'1',videoId:'',playerVars:{playsinline:1,controls:1},events:{onReady:()=>{players[d].setVolume(volumes[d]);},onStateChange:e=>{document.getElementById('disc'+d).classList.toggle('playing',e.data===YT.PlayerState.PLAYING);if(e.data===YT.PlayerState.PLAYING)document.getElementById('song'+d).textContent='Reproduciendo';}}});});ready=true;setTimeout(()=>{if(window.pending)Object.keys(window.pending).forEach(d=>{players[d].loadVideoById(window.pending[d]);document.getElementById('song'+d).textContent='Video cargado · listo para reproducir';});},800);}
+let tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+</script>
+</body></html>
